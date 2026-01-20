@@ -28,7 +28,7 @@ def collect(xr: SyncXR, params: dict):
    i = 0
 
    stream = xr.sense(hands=True)
-   locations = Set()
+   locations = []
    counter  = 0
    for frame in stream:
        counter += 1
@@ -38,7 +38,7 @@ def collect(xr: SyncXR, params: dict):
                continue
            cursor: Pose = hands.right[INDEX_TIP]
            paint.transform.position = cursor.position
-           locations.add(cursor.position)
+           locations.append(cursor.position)
            paint.key = f'paint_{i}'
            i += 1
            xr.update(paint)
@@ -46,10 +46,12 @@ def collect(xr: SyncXR, params: dict):
        if hands.left and pinch(hands.left):
            xr.say("Constructing boundary")
            xr.destroy_element(all_elements=True)
+           xr.update(bound)
            for loc in locations:
                bound.transform.position = loc
                bound.key = f'bound_{j}'
                j += 1 
+               xr.update(bound)
    stream.close()
 
 
