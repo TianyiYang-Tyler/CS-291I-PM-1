@@ -15,30 +15,41 @@ def collect(xr: SyncXR, params: dict):
        )
    )
 
+   bound = Element(
+       key='bound',
+       asset_key=DefaultAssets.CUBE,
+       transform=Transform(
+           scale=Vector3.one() * .03,
+       )
+   )
+
    xr.say('walk around the safe space')
    xr.update(paint)
    i = 0
 
    stream = xr.sense(hands=True)
-   contour = Set()
+   locations = Set()
    counter  = 0
    for frame in stream:
        counter += 1
-       if counter % 30 != 0:
-          continue
        hands: Hands = frame['hands']
        if hands.right and pinch(hands.right):
+           if counter % 30 != 0:
+               continue
            cursor: Pose = hands.right[INDEX_TIP]
            paint.transform.position = cursor.position
+           locations.add(cursor.position)
            paint.key = f'paint_{i}'
            i += 1
            xr.update(paint)
-           
+       j = 0    
        if hands.left and pinch(hands.left):
            xr.say("Constructing boundary")
-           for pain in paint:
-              pain.asset_key=DefaultAssets.CUBE
-           #xr.destroy_element(all_elements=True)
+           xr.destroy_element(all_elements=True)
+           for loc in locations:
+               bound.transform.position = loc
+               bound.key = f'bound_{j}'
+               j += 1 
    stream.close()
 
 
